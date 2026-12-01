@@ -79,6 +79,11 @@ jobs:
             -n production --atomic --timeout 4m
       - name: Verify
         run: |
+          kubectl -n production rollout status deployment/api --timeout=120s
+          kubectl -n production rollout status deployment/web --timeout=120s
           kubectl get hpa,ingress,pods -n production
-          curl -fsS -H "Host: platform.local" http://$(minikube ip)/status
-          curl -fsS -H "Host: platform.local" http://$(minikube ip)/api/items
+          for path in /status /api/items; do
+            curl -fsS --retry 15 --retry-delay 5 --retry-all-errors \
+              -H "Host: platform.local" "http://$(minikube ip)$path"
+            echo
+          done
