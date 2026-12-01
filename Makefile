@@ -1,6 +1,6 @@
 DOCKERUSER ?= sonalkumar1
 TAG        ?= latest
-API_KEY    ?= change-me
+API_KEY    ?= my-demo-key-123
 
 .PHONY: setup test lint push deploy status load teardown grafana
 
