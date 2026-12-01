@@ -1,0 +1,68 @@
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 2
+
+image:
+  repository: sonalkumar1/k8s-platform-api
+  tag: latest
+  pullPolicy: IfNotPresent
+
+containerPort: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: nginx
+  host: platform.local
+  annotations: {}
+  paths:
+    - path: /
+      pathType: Prefix
+
+# Non-sensitive config -> ConfigMap (injected as env vars)
+config: {}
+
+# Sensitive config -> Secret (injected as env vars)
+secret:
+  enabled: true
+  data: {}
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+probes:
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 5
+    periodSeconds: 10
+  readiness:
+    path: /readyz
+    initialDelaySeconds: 3
+    periodSeconds: 5
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 50
+  targetMemoryUtilizationPercentage: null
+
+# Needs the Prometheus Operator CRDs (installed by kube-prometheus-stack)
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  path: /metrics
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

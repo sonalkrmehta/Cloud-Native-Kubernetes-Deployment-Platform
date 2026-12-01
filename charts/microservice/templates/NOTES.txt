@@ -1,0 +1,9 @@
+Release {{ .Release.Name }} installed in namespace {{ .Release.Namespace }}.
+
+Check resources:
+  kubectl get hpa,ingress,pods -n {{ .Release.Namespace }}
+{{- if .Values.ingress.enabled }}
+
+Test routing:
+  curl -H "Host: {{ .Values.ingress.host }}" http://$(minikube ip){{ (index .Values.ingress.paths 0).path }}
+{{- end }}

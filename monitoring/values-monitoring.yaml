@@ -1,0 +1,19 @@
+# kube-prometheus-stack values sized for Minikube
+alertmanager:
+  enabled: false
+grafana:
+  adminPassword: admin
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+prometheus:
+  prometheusSpec:
+    # discover ServiceMonitors / PrometheusRules from any namespace without a release label
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 6h
+    resources:
+      requests:
+        cpu: 200m
+        memory: 400Mi

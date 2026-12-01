@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: platform-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: platform.rules
+      rules:
+        - alert: HighErrorRate
+          expr: |
+            sum(rate(http_requests_total{status=~"5.."}[2m])) by (service)
+              / sum(rate(http_requests_total[2m])) by (service) > 0.05
+          for: 2m
+          labels: {severity: warning}
+          annotations:
+            summary: "{{ $labels.service }} 5xx error rate above 5%"
+        - alert: HighP95Latency
+          expr: |
+            histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[2m])) by (le, service)) > 0.5
+          for: 5m
+          labels: {severity: warning}
+          annotations:
+            summary: "{{ $labels.service }} p95 latency above 500ms"
+        - alert: HPAMaxedOut
+          expr: |
+            kube_horizontalpodautoscaler_status_current_replicas{namespace="production"}
+              == kube_horizontalpodautoscaler_spec_max_replicas{namespace="production"}
+          for: 5m
+          labels: {severity: warning}
+          annotations:
+            summary: "HPA {{ $labels.horizontalpodautoscaler }} is at max replicas"

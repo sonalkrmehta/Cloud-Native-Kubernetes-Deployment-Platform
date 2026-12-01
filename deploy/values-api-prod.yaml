@@ -1,0 +1,30 @@
+fullnameOverride: api
+replicaCount: 2
+
+image:
+  repository: sonalkumar1/k8s-platform-api
+  tag: latest
+
+config:
+  APP_ENV: production
+  LOG_LEVEL: info
+
+secret:
+  data:
+    API_KEY: change-me   # override at deploy time: --set secret.data.API_KEY=...
+
+ingress:
+  enabled: true
+  host: platform.local
+  paths:
+    - path: /api
+      pathType: Prefix
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 50
+
+serviceMonitor:
+  enabled: true

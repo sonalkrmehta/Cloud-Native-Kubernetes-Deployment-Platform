@@ -1,0 +1,30 @@
+fullnameOverride: web
+replicaCount: 2
+
+image:
+  repository: sonalkumar1/k8s-platform-web
+  tag: latest
+
+config:
+  APP_ENV: production
+  LOG_LEVEL: info
+  API_URL: http://api:80   # in-cluster DNS of the api Service
+
+secret:
+  enabled: false
+
+ingress:
+  enabled: true
+  host: platform.local
+  paths:
+    - path: /
+      pathType: Prefix
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 60
+
+serviceMonitor:
+  enabled: true
